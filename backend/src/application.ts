@@ -21,6 +21,16 @@ export async function createApplication(settings: Settings, frontendRoot?: strin
     response.setHeader('X-GradeFlow-Version', settings.version);
     next();
   });
+  // Simulation isolée de panne HTTP 503 préservant les sondes et l'endpoint de version.
+  if (settings.version === 'v2.0.1-demo-faulty') {
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (['/health/live', '/health/ready', '/api/v1/version'].includes(req.path)) {
+        return next();
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(503).json({ statusCode: 503, message: 'GradeFlow temporairement indisponible (simulation HTTP 503)' });
+    });
+  }
   if (settings.frontend) serveFrontend(app, frontendRoot);
   app.useBodyParser('json', {
     limit: '128kb',

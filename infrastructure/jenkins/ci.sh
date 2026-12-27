@@ -12,7 +12,7 @@ trivy=aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71
 case "$1" in
   checkout)
     [[ "$(git rev-parse HEAD)" == "$GIT_COMMIT" ]]
-    [[ "$GIT_BRANCH" == origin/main || "$GIT_BRANCH" == origin/feature/jenkins-cicd ]]
+    [[ "$GIT_BRANCH" == origin/demo/faulty ]]
     if [[ "${NEGATIVE_TEST:-false}" == true && "$GIT_BRANCH" != origin/feature/jenkins-cicd ]]; then
       echo "Le contrôle négatif est réservé à la branche isolée." >&2
       exit 1
@@ -95,11 +95,16 @@ PY
     python3 "$ci/publish.py" "$tmp" "$out"
     ;;
   validate|deploy|verify)
+    if [[ "$1" == deploy ]]; then
+      # Autorisation éphémère limitée à ce commit et au digest stable observé.
+      read -r commit expected expiry < "$HOME/demo-window"
+      [[ "$commit" == "$GIT_COMMIT" && $(date +%s) -lt "$expiry" ]]
+      actual=$(kubectl -n gradeflow-university get deployment gradeflow -o jsonpath='{.spec.template.spec.containers[0].image}')
+      [[ "$actual" == "$expected" ]]
+    fi
     python3 "$ci/delivery.py" "$1" "$tmp" "$out"
     if [[ "$1" == verify ]]; then
-      GRADEFLOW_EXPECT_COMMIT="$GIT_COMMIT" GRADEFLOW_TEST_HOST="$MINIKUBE_IP" GRADEFLOW_PORT=30050 GRADEFLOW_SWAGGER=true \
-        GRADEFLOW_SCALE=infrastructure/kubernetes/overlays/university/grading-scale.json \
-        node scripts/check-container.mjs |tee "$out/http.json"
+      node scripts/rollout/verify-demo.mjs | tee "$out/demo.json"
     fi
     ;;
   summary)
