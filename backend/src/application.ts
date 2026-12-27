@@ -1,0 +1,43 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
+import { AppModule } from './app.module.js';
+import { serveFrontend } from './frontend.js';
+import { ErrorFilter, validationPipe } from './common/errors.js';
+import { APP_NAME, type Settings } from './config/settings.js';
+
+export async function createApplication(settings: Settings, frontendRoot?: string) {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.configure(settings), {
+    abortOnError: false, bodyParser: false, logger: false,
+  });
+  app.use(helmet({
+    contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null } },
+    strictTransportSecurity: false,
+  }));
+  if (settings.frontend) serveFrontend(app, frontendRoot);
+  app.useBodyParser('json', {
+    limit: '128kb',
+    inflate: false,
+    // Ces clés seraient sinon supprimées avant la validation des DTO.
+    reviver(key: string, value: unknown) {
+      if (['__proto__', 'prototype', 'constructor'].includes(key)) {
+        throw new SyntaxError('Clé JSON interdite.');
+      }
+      return value;
+    },
+  });
+  app.useGlobalPipes(validationPipe());
+  app.useGlobalFilters(new ErrorFilter());
+  if (settings.swagger) {
+    const info = new DocumentBuilder()
+      .setTitle(APP_NAME)
+      .setVersion('1')
+      .setDescription('Calculateur public de moyennes pondérées. Notes et coefficients sous forme de chaînes décimales. Le résultat est indicatif. Le barème est chargé au démarrage.')
+      .build();
+    const document = SwaggerModule.createDocument(app, info);
+    SwaggerModule.setup('api/docs', app, document, { raw: ['json'], swaggerOptions: { validatorUrl: null } });
+  }
+  return app;
+}

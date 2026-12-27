@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gradeflow-university
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: gradeflow-public
+    literals:
+      - APP_MODE=university
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=3000
+      - FRONTEND_ENABLED=true
+      - SWAGGER_ENABLED=true
+      - GRADING_SCALE_PATH=/etc/gradeflow/grading-scale.json
+  - name: gradeflow-scale
+    files:
+      - grading-scale.json

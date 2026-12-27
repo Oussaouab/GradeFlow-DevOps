@@ -1,0 +1,18 @@
+version: 0.1
+log:
+  level: warn
+storage:
+  filesystem:
+    rootdirectory: /var/lib/registry
+  delete:
+    enabled: false
+http:
+  addr: :5000
+  tls:
+    certificate: /tls/server.crt
+    key: /tls/server.key
+    minimumtls: tls1.2
+auth:
+  htpasswd:
+    realm: GradeFlow
+    path: /auth/htpasswd

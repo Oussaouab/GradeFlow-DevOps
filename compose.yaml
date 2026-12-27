@@ -1,0 +1,32 @@
+name: gradeflow
+services:
+  gradeflow:
+    image: ${GRADEFLOW_IMAGE:?Définir GRADEFLOW_IMAGE avec le tag ou le digest}
+    platform: linux/amd64
+    ports:
+      - "127.0.0.1:${GRADEFLOW_PORT:-3000}:3000"
+    environment:
+      APP_MODE: university
+      SWAGGER_ENABLED: "${GRADEFLOW_SWAGGER:-false}"
+      GRADING_SCALE_PATH: /app/backend/config/grading-scale.json
+    volumes:
+      - type: bind
+        source: ${GRADEFLOW_SCALE:-./backend/config/grading-scale.json}
+        target: /app/backend/config/grading-scale.json
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s

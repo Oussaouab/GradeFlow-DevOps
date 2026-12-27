@@ -1,0 +1,86 @@
+# Dépendances, compilation et caches locaux
+node_modules/
+dist/
+build/
+out/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.npm/
+.vite/
+.cache/
+.eslintcache
+.tmp/
+tmp/
+
+# Journaux et résultats locaux de tests
+logs/
+*.log
+*.log.*
+coverage/
+.nyc_output/
+test-results/
+junit.xml
+reports/local/
+
+# Environnement et accès privés
+.env
+.env.*
+.envrc
+!.env.example
+.npmrc
+.ssh/
+.docker/
+.gnupg/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials
+credentials.*
+*.credentials.*
+service-account-key*.json
+.htpasswd
+.htpasswd.*
+.netrc
+.git-credentials
+
+# Accès au cluster et secrets Kubernetes locaux
+.kube/
+.minikube/
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+secret.yaml
+secret.yml
+secrets.yaml
+secrets.yml
+*.secret.yaml
+*.secret.yml
+*-secret.yaml
+*-secret.yml
+
+# État privé des services locaux
+.jenkins/
+jenkins_home/
+jenkins-data/
+registry-data/
+
+# Éditeurs et fichiers système
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.tmp
+
+# Verrous de dépendances reproductibles
+!package-lock.json

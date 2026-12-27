@@ -1,0 +1,18 @@
+name: gradeflow-registry
+services:
+  registry:
+    image: registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a
+    platform: linux/amd64
+    user: "1000:1000"
+    network_mode: bridge
+    ports:
+      - "172.17.0.1:5443:5000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./registry.yml:/etc/distribution/config.yml:ro
+      - ./secrets/server.crt:/tls/server.crt:ro
+      - ./secrets/server.key:/tls/server.key:ro
+      - ./secrets/htpasswd:/auth/htpasswd:ro
+      - ./secrets/data:/var/lib/registry

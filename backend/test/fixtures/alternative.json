@@ -1,0 +1,8 @@
+{
+  "version": "test-2",
+  "passingThreshold": 15,
+  "mentions": [
+    { "min": 0, "label": "À consolider" },
+    { "min": 14.25, "label": "Solide" }
+  ]
+}

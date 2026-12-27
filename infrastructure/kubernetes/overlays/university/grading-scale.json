@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "passingThreshold": 10,
+  "mentions": [
+    { "min": 0, "label": "Insuffisant" },
+    { "min": 10, "label": "Passable" },
+    { "min": 12, "label": "Assez bien" },
+    { "min": 14, "label": "Bien" },
+    { "min": 16, "label": "Très bien" },
+    { "min": 18, "label": "Excellent" }
+  ]
+}
