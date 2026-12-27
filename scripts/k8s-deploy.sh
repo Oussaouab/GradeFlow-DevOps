@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 [[ "$(docker context show)" == default && "$(kubectl config current-context)" == minikube ]]
 ns=gradeflow-university
 overlay=infrastructure/kubernetes/overlays/university
-digest=${GRADEFLOW_DIGEST:-sha256:865d65c396c1f86586c2aa57ea75b5014255271c55b9184fb735df7345ac9074}
-image=${GRADEFLOW_IMAGE:-gradeflow:v1.0.0}
+digest=${GRADEFLOW_DIGEST:-sha256:6b5bb66aff82711d4ffe67847119934000a36e024bcae833178723b0ec169883}
+image=${GRADEFLOW_IMAGE:-gradeflow:v2.0.0}
 [[ "$(docker image inspect "$image" --format '{{.Id}}')" == "$digest" ]]
 manifest=$(mktemp)
 trap 'unlink "$manifest"' EXIT

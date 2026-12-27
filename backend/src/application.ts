@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { serveFrontend } from './frontend.js';
@@ -16,6 +17,10 @@ export async function createApplication(settings: Settings, frontendRoot?: strin
     contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null } },
     strictTransportSecurity: false,
   }));
+  app.use((_request: Request, response: Response, next: NextFunction) => {
+    response.setHeader('X-GradeFlow-Version', settings.version);
+    next();
+  });
   if (settings.frontend) serveFrontend(app, frontendRoot);
   app.useBodyParser('json', {
     limit: '128kb',

@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gradeflow
-          image: 172.17.0.1:5443/gradeflow@sha256:865d65c396c1f86586c2aa57ea75b5014255271c55b9184fb735df7345ac9074
+          image: 172.17.0.1:5443/gradeflow@sha256:6b5bb66aff82711d4ffe67847119934000a36e024bcae833178723b0ec169883
           imagePullPolicy: Always
           ports:
             - name: http

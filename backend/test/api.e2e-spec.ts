@@ -157,7 +157,8 @@ it('change de barème, de seuil et de version injectée', async () => {
     const http = request(app.getHttpServer());
     await http.get('/api/docs').expect(404);
     await http.get('/api/docs-json').expect(404);
-    await http.get('/api/v1/version').expect(200, { name: 'GradeFlow', version: 'test', commit: 'a70f831' });
+    await http.get('/api/v1/version').expect('X-GradeFlow-Version', 'test')
+      .expect(200, { name: 'GradeFlow', version: 'test', commit: 'a70f831' });
     const scale = await http.get('/api/v1/grading-scale').expect(200);
     expect(scale.body).toMatchObject({ version: 'test-2', passingThreshold: 15 });
     const result = await http.post(calculate).send(reference).expect(200);

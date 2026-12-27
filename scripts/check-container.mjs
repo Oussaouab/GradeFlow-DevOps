@@ -11,6 +11,9 @@ async function request(path, body, status = 200) {
     ...(body && { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) }),
   })
   assert.equal(response.status, status, path)
+  if (process.env.VERSION === 'v2.0.0') {
+    assert.equal(response.headers.get('x-gradeflow-version'), process.env.VERSION, path)
+  }
   return response
 }
 const get = async path => (await request(path)).json()
